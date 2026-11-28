@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Checkout - Example Shop (clean)</title>
+<script src="http://localhost:18124/clean-checkout/pay.js"></script>
+</head>
+<body>
+<h1>Checkout</h1>
+<form id="payment-form" action="/pay" method="post">
+  <label>Card number <input name="cardnumber" autocomplete="cc-number"></label>
+  <label>Expiry <input name="expiry" autocomplete="cc-exp"></label>
+  <label>CVV <input name="cvv" autocomplete="cc-csc"></label>
+  <button id="pay-button" type="submit">Pay now</button>
+</form>
+<script src="/clean-checkout/checkout.js"></script>
+</body>
+</html>

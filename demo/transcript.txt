@@ -1,0 +1,63 @@
+# skimscan demo - real CLI output
+# (fixtures are local files served by scripts/serve-fixtures.js;
+#  infohawk-reconstructed and papercut-reconstructed are RECONSTRUCTED
+#  from public reporting - InfoHawk 27/11/2026, Guardio 22/11/2026.
+#  The number of real cards stolen in either incident is UNKNOWN.)
+
+$ skimscan init demo-shop
+created demo-shop/skimscan.config.json
+Edit allowlistHosts and pinnedScripts for your checkout, then run:
+  skimscan audit https://your-shop.example/checkout
+
+$ cd examples/clean-checkout
+$ skimscan audit http://127.0.0.1:18123/clean-checkout/checkout.html
+skimscan audit: http://127.0.0.1:18123/clean-checkout/checkout.html
+user agent: mobile (mobile UA is the default - the InfoHawk skimmer only ran on mobile checkout)
+scripts: 2 (2 external, 0 inline, 0 frame) - CSP: present
+
+RULE  RESULT  SEVERITY  DETAIL
+S1    PASS    HIGH      no third-party script outside the allowlist
+S2    PASS    HIGH      no WebRTC data channel in page scripts
+S3    PASS    HIGH      no eval/Function or chunk + SHA-256 pattern
+S4    PASS    HIGH      no fetch/XHR/Beacon/WebSocket target outside connect-src
+S5    PASS    MEDIUM    no non-provider script reads card fields
+S6    SKIP    HIGH      no pinned scripts in config - nothing to compare
+S7    PASS    MEDIUM    CSP present, connect-src: 'self' http://localhost:18124
+
+VERDICT: CLEAN
+No known skimmer pattern detected in this fetch - this does not prove the page is clean.
+Only audit sites you own or operate, or that you have permission to audit.
+config: skimscan.config.json
+
+$ skimscan audit http://127.0.0.1:18123/infohawk-reconstructed/checkout.html
+skimscan audit: http://127.0.0.1:18123/infohawk-reconstructed/checkout.html
+user agent: mobile (mobile UA is the default - the InfoHawk skimmer only ran on mobile checkout)
+scripts: 2 (2 external, 0 inline, 0 frame) - CSP: present
+
+RULE  RESULT  SEVERITY  DETAIL
+S1    FAIL    HIGH      1 third-party script(s) not in the allowlist
+       - localhost:18124 (http://localhost:18124/infohawk-reconstructed/loader/Insds.js)
+S2    FAIL    HIGH      WebRTC data channel in 1 script(s) together with off-policy exfil (S4)
+       - http://localhost:18124/infohawk-reconstructed/loader/Insds.js
+S3    FAIL    HIGH      1 script(s) use eval/Function or chunk-load with SHA-256 check
+       - http://localhost:18124/infohawk-reconstructed/loader/Insds.js
+S4    FAIL    HIGH      1 exfil target(s) outside CSP connect-src
+       - example-ads.invalid (in http://localhost:18124/infohawk-reconstructed/loader/Insds.js)
+S5    PASS    MEDIUM    no non-provider script reads card fields
+S6    SKIP    HIGH      no pinned scripts in config - nothing to compare
+S7    PASS    MEDIUM    CSP present, connect-src: 'self'
+
+VERDICT: BLOCKED
+Only audit sites you own or operate, or that you have permission to audit.
+config: defaults (no config file)
+exit: 1
+
+$ skimscan audit --desktop --json http://127.0.0.1:18123/infohawk-reconstructed/checkout.html > baseline.json
+$ skimscan diff --baseline baseline.json http://127.0.0.1:18123/infohawk-reconstructed/checkout.html
+skimscan diff: http://127.0.0.1:18123/infohawk-reconstructed/checkout.html
+baseline: 1 scripts - current: 2 scripts
+added (1):
+  + http://localhost:18124/infohawk-reconstructed/loader/Insds.js
+NEW SCRIPT NOT IN ALLOWLIST (1) - gate fails:
+  ! http://localhost:18124/infohawk-reconstructed/loader/Insds.js
+exit: 1

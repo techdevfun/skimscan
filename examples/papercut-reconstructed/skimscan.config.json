@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "allowlistHosts": [],
+  "paymentProviders": [],
+  "pinnedScripts": {
+    "http://127.0.0.1:18123/papercut-reconstructed/payform.js": "sha256:1ab69300511609e1d59f5e70e3deedeb70b3fc82dc36ac36c6107e8bf5ece30a"
+  }
+}
