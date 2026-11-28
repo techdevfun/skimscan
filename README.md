@@ -10,6 +10,8 @@ npm run build
 node dist/cli.js audit https://your-shop.example/checkout
 ```
 
+![skimscan demo](demo/skimscan-demo.gif)
+
 skimscan is a zero-dependency TypeScript CLI (Node 20+). It fetches a
 page and every script on it, inventories them, checks 7 rules, and
 prints a verdict - CLEAN, REVIEW, or BLOCKED - with an exit code your
@@ -88,6 +90,7 @@ audit sites you own or operate, or that you have permission to audit.
 ## Example: a clean checkout
 
 ```text
+$ cd examples/clean-checkout
 $ skimscan audit http://127.0.0.1:18123/clean-checkout/checkout.html
 skimscan audit: http://127.0.0.1:18123/clean-checkout/checkout.html
 user agent: mobile (mobile UA is the default - the InfoHawk skimmer only ran on mobile checkout)
@@ -105,6 +108,7 @@ S7    PASS    MEDIUM    CSP present, connect-src: 'self' http://localhost:18124
 VERDICT: CLEAN
 No known skimmer pattern detected in this fetch - this does not prove the page is clean.
 Only audit sites you own or operate, or that you have permission to audit.
+config: skimscan.config.json
 ```
 
 (The output above is the real output of the `examples/clean-checkout`
@@ -114,6 +118,7 @@ stand-in for a payment-provider host.)
 ## Example: the InfoHawk shape, reconstructed
 
 ```text
+$ cd examples/infohawk-reconstructed
 $ skimscan audit http://127.0.0.1:18123/infohawk-reconstructed/checkout.html
 skimscan audit: http://127.0.0.1:18123/infohawk-reconstructed/checkout.html
 user agent: mobile (mobile UA is the default - the InfoHawk skimmer only ran on mobile checkout)
@@ -133,6 +138,8 @@ S6    SKIP    HIGH      no pinned scripts in config - nothing to compare
 S7    PASS    MEDIUM    CSP present, connect-src: 'self'
 
 VERDICT: BLOCKED
+Only audit sites you own or operate, or that you have permission to audit.
+config: defaults (no config file)
 ```
 
 Run the same URL with `--desktop` and the loader vanishes: the
@@ -143,19 +150,27 @@ the mobile default.
 ## Example: the PaperCut shape, reconstructed
 
 ```text
+$ cd examples/papercut-reconstructed
 $ skimscan audit http://127.0.0.1:18123/papercut-reconstructed/checkout.html
+skimscan audit: http://127.0.0.1:18123/papercut-reconstructed/checkout.html
+user agent: mobile (mobile UA is the default - the InfoHawk skimmer only ran on mobile checkout)
+scripts: 2 (2 external, 0 inline, 0 frame) - CSP: present
+
 RULE  RESULT  SEVERITY  DETAIL
 S1    PASS    HIGH      no third-party script outside the allowlist
 S2    FAIL    HIGH      WebRTC data channel in 1 script(s) together with off-policy exfil (S4)
+       - http://127.0.0.1:18123/papercut-reconstructed/cdn/jquery-1.3.1.js
 S3    PASS    HIGH      no eval/Function or chunk + SHA-256 pattern
 S4    FAIL    HIGH      1 exfil target(s) outside CSP connect-src
-       - 89.116.171.109:40000 (in .../cdn/jquery-1.3.1.js)
+       - 89.116.171.109:40000 (in http://127.0.0.1:18123/papercut-reconstructed/cdn/jquery-1.3.1.js)
 S5    PASS    MEDIUM    no non-provider script reads card fields
 S6    FAIL    HIGH      1 pinned script(s) changed hash since approval
-       - .../payform.js (expected 1ab693005116, got 26a29bd1f79b)
+       - http://127.0.0.1:18123/papercut-reconstructed/payform.js (expected 1ab693005116, got 26a29bd1f79b)
 S7    PASS    MEDIUM    CSP present, connect-src: 'self'
 
 VERDICT: BLOCKED
+Only audit sites you own or operate, or that you have permission to audit.
+config: skimscan.config.json
 ```
 
 ## The 7 rules
@@ -248,7 +263,9 @@ in the working directory, else built-in defaults (empty allowlist).
 - **Sansec eComscan / Shield / Watch** has live threat intel and
   server-side scanning: eComscan finds backdoors in files and the
   database, which skimscan can never see from the client. eComscan
-  costs from EUR 249/month and is Magento-focused. skimscan is a
+  is a commercial paid product - Sansec publishes no prices on its
+  pricing page (tiers Secure, Advanced and Enterprise, checked
+  28/11/2026) - and is Magento-focused. skimscan is a
   free local CLI that any stack can run in CI; it only audits the
   client side (HTML + script + header).
 - **Google CSP Evaluator** analyses a CSP policy deeper than
